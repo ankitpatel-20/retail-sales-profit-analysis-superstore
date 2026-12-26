@@ -1,0 +1,171 @@
+// =============================================================================
+// Retail Sales & Profit Analysis - Complete DAX Measures Library
+// =============================================================================
+// Create a dedicated measures table in Power BI Desktop:
+//   Home -> Enter Data -> Name table "_Measures" -> Create measures below.
+// Assumes active relationship: fact_sales[order_date_key] -> dim_date[date_key]
+// Assumes inactive relationship: fact_sales[ship_date_key] -> dim_date[date_key]
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 01. Core Financial & Operational KPIs
+// -----------------------------------------------------------------------------
+Total Sales =
+SUM ( fact_sales[sales] )
+
+Total Profit =
+SUM ( fact_sales[profit] )
+
+Total Estimated Cost =
+SUM ( fact_sales[estimated_cost] )
+
+Profit Margin % =
+DIVIDE ( [Total Profit], [Total Sales], 0 )
+
+Total Orders =
+DISTINCTCOUNT ( fact_sales[order_id] )
+
+Total Line Items =
+COUNTROWS ( fact_sales )
+
+Total Units Sold =
+SUM ( fact_sales[quantity] )
+
+Unique Customers =
+DISTINCTCOUNT ( fact_sales[customer_id] )
+
+Average Order Value (AOV) =
+DIVIDE ( [Total Sales], [Total Orders], 0 )
+
+Avg Profit per Order =
+DIVIDE ( [Total Profit], [Total Orders], 0 )
+
+Avg Discount % =
+AVERAGE ( fact_sales[discount] )
+
+Avg Shipping Days =
+AVERAGE ( fact_sales[ship_days] )
+
+// -----------------------------------------------------------------------------
+// 02. Time Intelligence (Requires dim_date marked as Date Table on full_date)
+// -----------------------------------------------------------------------------
+YTD Sales =
+TOTALYTD ( [Total Sales], dim_date[full_date] )
+
+YTD Profit =
+TOTALYTD ( [Total Profit], dim_date[full_date] )
+
+PY Sales =
+CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+
+PY Profit =
+CALCULATE ( [Total Profit], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+
+YoY Sales Growth % =
+VAR PriorSales = [PY Sales]
+RETURN
+    IF ( NOT ISBLANK ( PriorSales ), DIVIDE ( [Total Sales] - PriorSales, PriorSales ) )
+
+YoY Profit Growth % =
+VAR PriorProfit = [PY Profit]
+RETURN
+    IF ( NOT ISBLANK ( PriorProfit ), DIVIDE ( [Total Profit] - PriorProfit, ABS ( PriorProfit ) ) )
+
+Running Total Sales (YTD) =
+CALCULATE (
+    [Total Sales],
+    DATESYTD ( dim_date[full_date] )
+)
+
+Shipped Sales (By Ship Date) =
+CALCULATE (
+    [Total Sales],
+    USERELATIONSHIP ( fact_sales[ship_date_key], dim_date[date_key] )
+)
+
+// -----------------------------------------------------------------------------
+// 03. Discount & Loss Leakage Diagnostics
+// -----------------------------------------------------------------------------
+Loss-Making Line Items =
+CALCULATE (
+    COUNTROWS ( fact_sales ),
+    fact_sales[profit] < 0
+)
+
+Loss Line Rate % =
+DIVIDE ( [Loss-Making Line Items], [Total Line Items], 0 )
+
+Gross Loss on Unprofitable Lines =
+CALCULATE (
+    SUM ( fact_sales[profit] ),
+    fact_sales[profit] < 0
+)
+
+High-Discount Sales (>30%) =
+CALCULATE (
+    [Total Sales],
+    fact_sales[discount] > 0.30
+)
+
+High-Discount Profit Impact (>30%) =
+CALCULATE (
+    [Total Profit],
+    fact_sales[discount] > 0.30
+)
+
+Full-Price Margin % (0% Discount) =
+CALCULATE (
+    [Profit Margin %],
+    fact_sales[discount] = 0
+)
+
+// -----------------------------------------------------------------------------
+// 04. Customer Loyalty, Returns & Pareto Concentration
+// -----------------------------------------------------------------------------
+Returned Orders =
+CALCULATE (
+    DISTINCTCOUNT ( fact_sales[order_id] ),
+    fact_sales[is_returned] = 1
+)
+
+Order Return Rate % =
+DIVIDE ( [Returned Orders], [Total Orders], 0 )
+
+Repeat Customers =
+COUNTROWS (
+    FILTER (
+        VALUES ( dim_customer[customer_id] ),
+        CALCULATE ( DISTINCTCOUNT ( fact_sales[order_id] ) ) > 1
+    )
+)
+
+Repeat Customer Rate % =
+DIVIDE ( [Repeat Customers], [Unique Customers], 0 )
+
+Customer Revenue Share % =
+DIVIDE (
+    [Total Sales],
+    CALCULATE ( [Total Sales], ALLSELECTED ( dim_customer ) ),
+    0
+)
+
+SubCategory Profit Rank =
+RANKX (
+    ALLSELECTED ( dim_product[sub_category] ),
+    [Total Profit],
+    ,
+    DESC,
+    DENSE
+)
+
+// -----------------------------------------------------------------------------
+// 05. Conditional Formatting & Dynamic Narrative Helpers
+// -----------------------------------------------------------------------------
+Profit Status Color =
+IF ( [Total Profit] < 0, "#C0392B", "#1E8449" )
+
+KPI Executive Summary Banner =
+"Total Sales: " & FORMAT ( [Total Sales], "$#,##0" )
+    & " | Profit: " & FORMAT ( [Total Profit], "$#,##0" )
+    & " (" & FORMAT ( [Profit Margin %], "0.0%" ) & " Margin)"
+    & " | Loss Lines: " & FORMAT ( [Loss Line Rate %], "0.0%" )

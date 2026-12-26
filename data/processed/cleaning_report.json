@@ -1,0 +1,19 @@
+{
+  "raw_csv_total_rows": 10800,
+  "raw_orders_rows": 9994,
+  "embedded_people_rows": 4,
+  "embedded_unique_returned_orders": 296,
+  "missing_postal_codes_imputed": 11,
+  "missing_postal_codes_remaining": 0,
+  "exact_duplicate_orders_removed": 1,
+  "clean_orders_rows": 9993,
+  "clean_columns_count": 35,
+  "null_values_in_clean_orders": 0,
+  "date_range_start": "2015-01-03",
+  "date_range_end": "2018-12-30",
+  "multi_name_product_ids_count": 32,
+  "unique_product_records": 1894,
+  "unique_geography_records": 632,
+  "unique_customers": 793,
+  "unique_orders": 5009
+}

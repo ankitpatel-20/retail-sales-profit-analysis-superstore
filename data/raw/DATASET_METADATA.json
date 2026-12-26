@@ -1,0 +1,39 @@
+{
+  "dataset_name": "Sample - Superstore (US Retail Transactions)",
+  "original_publisher": "Tableau (Salesforce) Public Sample Data",
+  "source_url": "local_existing_raw_file",
+  "mirror_urls": [
+    "https://raw.githubusercontent.com/leonism/sample-superstore/master/data/superstore.csv",
+    "https://huggingface.co/s-a-n-08/superstoredataset1/resolve/main/Sample%20-%20Superstore.csv"
+  ],
+  "license_note": "Public educational/demonstration dataset distributed by Tableau for BI & analytics training.",
+  "raw_file": "data/raw/sample_superstore_raw.csv",
+  "encoding_detected": "utf-8",
+  "row_count": 10800,
+  "column_count": 21,
+  "columns": [
+    "Row ID",
+    "Order ID",
+    "Order Date",
+    "Ship Date",
+    "Ship Mode",
+    "Customer ID",
+    "Customer Name",
+    "Segment",
+    "Country",
+    "City",
+    "State",
+    "Postal Code",
+    "Region",
+    "Product ID",
+    "Category",
+    "Sub-Category",
+    "Product Name",
+    "Sales",
+    "Quantity",
+    "Discount",
+    "Profit"
+  ],
+  "sha256": "af443ca30d732c886f7a1d603f9492f98e9a88c268d47cbc146fe758b1f5d65d",
+  "collected_at_utc": "2026-12-26T16:23:46.648784+00:00"
+}
